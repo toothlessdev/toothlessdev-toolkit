@@ -1,0 +1,10 @@
+{
+  "name": "check",
+  "description": "완성된 문서를 점검하는 스킬 묶음. 한국어로 풀어 쓴 용어 가운데 영어로 쓰는 편이 나은 것을 찾아 표로 보고한다",
+  "version": "0.1.0",
+  "author": {
+    "name": "toothlessdev",
+    "url": "https://github.com/toothlessdev"
+  },
+  "license": "MIT"
+}

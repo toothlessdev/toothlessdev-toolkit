@@ -1,0 +1,10 @@
+{
+  "name": "notify",
+  "description": "작업을 마치고 자리를 비울 때, 다음 출근 시간에 어느 세션에서 무엇을 확인해야 하는지 알림으로 예약하는 스킬",
+  "version": "0.1.0",
+  "author": {
+    "name": "toothlessdev",
+    "url": "https://github.com/toothlessdev"
+  },
+  "license": "MIT"
+}

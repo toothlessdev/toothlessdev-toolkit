@@ -1,0 +1,10 @@
+{
+  "name": "walkthrough",
+  "description": "처음 듣는 사람에게 문서, 설계, 개념을 의존 관계 순서대로 한 단계씩 설명하고 이해 확인 질문으로 이어 가는 스킬",
+  "version": "0.1.0",
+  "author": {
+    "name": "toothlessdev",
+    "url": "https://github.com/toothlessdev"
+  },
+  "license": "MIT"
+}

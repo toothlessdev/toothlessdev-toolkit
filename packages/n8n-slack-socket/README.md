@@ -40,14 +40,13 @@ Slack Socket Mode 이벤트로 워크플로를 시작하는 n8n 트리거 노드
 
 ## Channel Joins
 
-지정한 사용자가 채널에 들어가거나 초대받으면 워크플로를 시작합니다. Slack 은 채널 입장을 두 가지로 알리고, 앱이 구독한 쪽이 옵니다.
+지정한 사용자가 채널에 들어가거나 초대받으면 워크플로를 시작합니다. 입장은 `member_joined_channel` 이벤트로만 판단합니다.
 
-| Slack 이 보내는 것                             | 필요한 구독                                         |
-| ---------------------------------------------- | --------------------------------------------------- |
-| `channel_join`, `group_join` subtype 의 메시지 | 준비 3번의 메시지 이벤트                            |
-| `member_joined_channel` 이벤트                 | Event Subscriptions 에 `member_joined_channel` 추가 |
+1. OAuth & Permissions 의 User Token Scopes 에 `channels:read`(공개 채널)와 `groups:read`(비공개 채널)를 넣습니다.
+2. Event Subscriptions 의 Subscribe to events on behalf of users 에 `member_joined_channel` 을 넣습니다. 봇 이벤트로 구독하면 봇이 멤버인 채널의 입장만 옵니다.
+3. 범위를 새로 넣었으면 앱을 다시 설치합니다.
 
-- **둘 다 구독하면** 입장 한 번에 워크플로가 두 번 실행됩니다. 한쪽만 구독합니다.
+- **"참여함" 메시지(`channel_join`, `group_join`)는 쓰지 않습니다.** 같은 채널에 다시 들어오면 메시지가 남지 않을 때가 있고, 이벤트와 함께 받으면 입장 한 번에 워크플로가 두 번 실행됩니다.
 - **출력:** `channel`, `user`, 초대한 사람이 있으면 `inviter` 가 들어 있습니다. 채널 이름은 들어 있지 않습니다.
 - **채널 이름으로 거르기:** Slack 노드의 채널 조회(Channel, Get)로 이름을 읽습니다. 그 노드의 자격 증명에 `channels:read` 스코프가 필요하고, 비공개 채널은 `groups:read` 스코프와 채널 멤버 자격이 필요합니다.
 - Joined User IDs 가 비면 아무것도 받지 않습니다.

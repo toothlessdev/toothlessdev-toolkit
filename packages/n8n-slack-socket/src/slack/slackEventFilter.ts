@@ -150,28 +150,16 @@ function matchesBotMessages(
     );
 }
 
-/** 공개 채널은 channel_join, 예전 방식의 비공개 채널은 group_join 으로 옵니다. */
-const JOIN_MESSAGE_SUBTYPES: ReadonlySet<string> = new Set([
-    "channel_join",
-    "group_join",
-]);
-
 /**
- * Slack 은 채널 입장을 member_joined_channel 이벤트와 "들어왔습니다" 메시지 두 가지로 알립니다.
- * 앱이 구독한 쪽만 오므로 둘 다 받습니다.
+ * 입장은 member_joined_channel 이벤트로만 판단합니다. "참여함" 메시지(channel_join)는 같은 채널에
+ * 다시 들어오면 남지 않을 때가 있고, 이벤트와 함께 받으면 입장 한 번에 워크플로가 두 번 실행됩니다.
  */
 function matchesChannelJoins(
     event: SlackEvent,
     source: ChannelJoinsSource,
 ): boolean {
-    const isJoin =
-        event.type === "member_joined_channel" ||
-        (event.type === "message" &&
-            event.subtype !== undefined &&
-            JOIN_MESSAGE_SUBTYPES.has(event.subtype));
-
     return (
-        isJoin &&
+        event.type === "member_joined_channel" &&
         event.user !== undefined &&
         source.joinedUserIds.has(event.user)
     );

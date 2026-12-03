@@ -178,17 +178,17 @@ describe("Channel Joins 소스", () => {
         text: `<@${OWNER}> 님이 채널에 참여함`,
     };
 
-    test.each([
-        ["member_joined_channel 이벤트", joinEvent],
-        ["channel_join 메시지", joinMessage],
-        ["group_join 메시지", { ...joinMessage, subtype: "group_join" }],
-    ])("지정한 사용자의 %s 는 통과한다", (_name, event) => {
-        expect(matchesSlackSource(event, channelJoins)).toBe(true);
+    test("지정한 사용자의 member_joined_channel 이벤트는 통과한다", () => {
+        expect(matchesSlackSource(joinEvent, channelJoins)).toBe(true);
     });
 
     test.each([
         ["다른 사람의 입장 이벤트", { ...joinEvent, user: "UALLOWED" }],
-        ["다른 사람의 입장 메시지", { ...joinMessage, user: "UALLOWED" }],
+        ["지정한 사용자의 channel_join 메시지", joinMessage],
+        [
+            "지정한 사용자의 group_join 메시지",
+            { ...joinMessage, subtype: "group_join" },
+        ],
         ["지정한 사용자의 일반 메시지", { ...joinMessage, subtype: undefined }],
         ["채널을 나간 메시지", { ...joinMessage, subtype: "channel_leave" }],
     ])("%s 는 받지 않는다", (_name, event) => {

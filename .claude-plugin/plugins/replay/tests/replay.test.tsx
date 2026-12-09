@@ -23,11 +23,15 @@ test("a successful edit is drawn as a diff and opens in VS Code", async ($, on) 
         files[e.path] = e.text;
         return { value: undefined };
     });
+    on("clock.sleep", () => ({ value: undefined }));
+    let stoppedLauncherChecks = 0;
     on("process.run", (_, e) => {
         commands.push([...e.argv]);
+        const isLauncherStillRunning =
+            e.argv[0] === "pgrep" && stoppedLauncherChecks++ === 0;
         return {
             value: {
-                exitCode: 0,
+                exitCode: e.argv[0] === "pgrep" && !isLauncherStillRunning ? 1 : 0,
                 stdout: "/tmp/snapshots\n",
                 stderr: "",
                 isStdoutTruncated: false,
@@ -56,11 +60,21 @@ test("a successful edit is drawn as a diff and opens in VS Code", async ($, on) 
     );
 
     await ui.press({ key: "vscode" });
-    expect(commands.at(-1)).toEqual([
+    const launchIndex = commands.findIndex((argv) => argv[0] === "code");
+    expect(commands[launchIndex]).toEqual([
         "code",
         "--diff",
         "/tmp/snapshots/1/1/before/a.ts",
         "/tmp/snapshots/1/1/after/a.ts",
+    ]);
+    const launcherPattern = "--diff .*/tmp/snapshots/1/1/after/a\\.ts";
+    const resumeLauncher = ["pkill", "-CONT", "-f", "--", launcherPattern];
+    const findLauncher = ["pgrep", "-f", "--", launcherPattern];
+    expect(commands.slice(launchIndex + 1)).toEqual([
+        resumeLauncher,
+        findLauncher,
+        resumeLauncher,
+        findLauncher,
     ]);
     expect(files["/tmp/snapshots/1/1/before/a.ts"]).toBe("one\ntwo\nthree\n");
     await ui.unmount();
@@ -117,6 +131,7 @@ test("files a shell command changes are recorded from git status", async ($, on)
         if (argv.includes(" status ")) return result(status);
         if (argv.endsWith("show HEAD:a.ts")) return result("one\n");
         if (argv.endsWith("show HEAD:new.ts")) return result("", 128);
+        if (e.argv[0] === "pgrep") return result("", 1);
         return result("/tmp/snapshots\n");
     });
     on("tool.call", () => {
@@ -196,7 +211,7 @@ test("/replay opens one VS Code diff per file", async ($, on) => {
         if (e.argv[0] === "code") diffs.push([...e.argv]);
         return {
             value: {
-                exitCode: 0,
+                exitCode: e.argv[0] === "pgrep" ? 1 : 0,
                 stdout: "/tmp/snapshots\n",
                 stderr: "",
                 isStdoutTruncated: false,

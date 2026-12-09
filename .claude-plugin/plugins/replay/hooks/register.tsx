@@ -181,6 +181,34 @@ const recordShellEdits = async (
     }
 };
 
+const RESUME_ATTEMPTS = 10;
+const RESUME_INTERVAL_MS = 300;
+
+const escapeRegExp = (text: string) =>
+    text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// On a managed Mac the second VS Code instance that carries `--diff` to the
+// running one can be stopped (state T) right after it starts, and then no
+// window opens. Resuming it until it exits lets it hand the diff over.
+const resumeStoppedDiffLauncher = async (
+    $: EngineInterface,
+    afterFile: string,
+) => {
+    const launcherPattern = `--diff .*${escapeRegExp(afterFile)}`;
+    for (let attempt = 0; attempt < RESUME_ATTEMPTS; attempt++) {
+        await $.process.run(["pkill", "-CONT", "-f", "--", launcherPattern]);
+        const running = await $.process.run([
+            "pgrep",
+            "-f",
+            "--",
+            launcherPattern,
+        ]);
+        if (running.exitCode !== 0) return;
+
+        await $.clock.sleep(RESUME_INTERVAL_MS);
+    }
+};
+
 const openInVsCode = async ($: EngineInterface, step: Step, index: number) => {
     try {
         if (!state.snapshotDirectory) {
@@ -198,7 +226,10 @@ const openInVsCode = async ($: EngineInterface, step: Step, index: number) => {
         const viaCli = await $.process
             .run(["code", ...diffArguments])
             .catch(() => undefined);
-        if (viaCli?.exitCode === 0) return;
+        if (viaCli?.exitCode === 0) {
+            await resumeStoppedDiffLauncher($, afterFile);
+            return;
+        }
 
         const viaApp = await $.process.run([
             "open",
@@ -207,8 +238,12 @@ const openInVsCode = async ($: EngineInterface, step: Step, index: number) => {
             "--args",
             ...diffArguments,
         ]);
-        if (viaApp.exitCode !== 0)
+        if (viaApp.exitCode !== 0) {
             $.ui.toast(`VS Code 를 열지 못했습니다: ${viaApp.stderr}`);
+            return;
+        }
+
+        await resumeStoppedDiffLauncher($, afterFile);
     } catch (error) {
         $.ui.toast(`VS Code 를 열지 못했습니다: ${String(error)}`);
     }

@@ -1,0 +1,10 @@
+{
+  "name": "replay",
+  "description": "직전 턴의 파일 수정을 diff 로 넘겨 보고 VS Code diff 창으로 여는 mod",
+  "version": "0.1.0",
+  "author": {
+    "name": "toothlessdev",
+    "url": "https://github.com/toothlessdev"
+  },
+  "license": "Apache-2.0"
+}

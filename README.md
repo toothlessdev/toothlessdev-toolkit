@@ -89,6 +89,7 @@ claude plugin install bfs@toothlessdev-toolkit
 | [check](.claude-plugin/plugins/check)             | 완성된 문서에서 영어로 쓰는 편이 나은 용어를 찾습니다           | `/check:english`                                    |
 | [deck](.claude-plugin/plugins/deck)               | 모핑 스토리보드부터 구현, 내용 검사까지 장표를 만듭니다         | `/deck:deck`                                        |
 | [notify](.claude-plugin/plugins/notify)           | 자리를 비울 때 다음 출근 시간에 확인할 일을 알림으로 예약합니다 | `/notify:notify`                                    |
+| [replay](.claude-plugin/plugins/replay)           | 직전 턴의 파일 수정을 diff 로 넘겨 보고 VS Code 로 엽니다       | `/replay`                                           |
 | [talkie](.claude-plugin/plugins/talkie)           | 장표에 대본, 음성, 자막, 재생 컨트롤을 입힙니다                 | `/talkie:talkie`                                    |
 | [walkthrough](.claude-plugin/plugins/walkthrough) | 문서와 개념을 처음 듣는 사람에게 한 단계씩 설명합니다           | `/walkthrough:walkthrough`                          |
 

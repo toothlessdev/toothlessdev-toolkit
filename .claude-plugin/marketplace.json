@@ -36,6 +36,11 @@
       "description": "작업을 마치고 자리를 비울 때, 다음 출근 시간에 어느 세션에서 무엇을 확인해야 하는지 알림으로 예약하는 스킬"
     },
     {
+      "name": "replay",
+      "source": "./.claude-plugin/plugins/replay",
+      "description": "직전 턴의 파일 수정을 diff 로 넘겨 보고 VS Code diff 창으로 여는 mod"
+    },
+    {
       "name": "talkie",
       "source": "./.claude-plugin/plugins/talkie",
       "description": "장표 HTML 에 대본, 음성, 자막, 유튜브식 재생 컨트롤을 입혀 새 HTML 로 만드는 파이프라인"
